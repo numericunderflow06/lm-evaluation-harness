@@ -1,0 +1,40 @@
+tag:
+  - knowledge
+task: supergpqa
+dataset_path: m-a-p/SuperGPQA
+output_type: generate_until
+test_split: train
+doc_to_text: !function utils.doc_to_text
+doc_to_target: answer_letter
+filter_list:
+  - name: "ordered-extract"
+    filter:
+      - function: "ordered_regex"
+        regex_patterns:
+          - '[Tt]he answer is\s+\(?([A-J])\)?\b'
+          - '[Tt]he answer is:\s+\(?([A-J])\)?\b'
+          - '[Tt]he final answer is\s+\(?([A-J])\)?\b'
+          - 'answer is\s+\(?([A-J])\)?\b'
+          - '\(([A-J])\)'
+          - '([A-J])\.'
+          - "^([A-J])$"
+        group_select: -1
+      - function: "take_first"
+generation_kwargs:
+  until:
+    - "</s>"
+    - "Question:"
+    - "<|im_end|>"
+    - "<|eot_id|>"
+  max_gen_toks: 2048
+  do_sample: false
+  temperature: 0.0
+num_fewshot: 5
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+    ignore_case: true
+    ignore_punctuation: true
+metadata:
+  version: 0.0
